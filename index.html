@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<html class="h-full bg-gray-50">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hypothesis Testing Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="h-full font-sans text-gray-900">
+
+    <div class="min-full flex flex-col">
+        <header class="bg-indigo-600 text-white shadow-md">
+            <div class="max-w-7xl mx-auto px-4 py-5 sm:px-6 lg:px-8 flex justify-between items-center">
+                <h1 class="text-2xl font-bold tracking-tight">Hypothesis Testing Suite</h1>
+                <nav class="flex space-x-4">
+                    <button id="tab-manual" class="bg-indigo-700 px-4 py-2 rounded-md text-sm font-medium transition hover:bg-indigo-800 focus:outline-none">Manual Mode</button>
+                    <button id="tab-csv" class="bg-indigo-500 px-4 py-2 rounded-md text-sm font-medium transition hover:bg-indigo-600 focus:outline-none">CSV Upload Mode</button>
+                </nav>
+            </div>
+        </header>
+
+        <main class="flex-1 max-w-7xl w-full mx-auto p-4 sm:p-6 lg:p-8">
+            
+            <div id="section-manual" class="space-y-6">
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    
+                    <div class="lg:col-span-1 bg-white p-6 rounded-xl shadow-sm border border-gray-200 space-y-6">
+                        <h2 class="text-lg font-semibold text-gray-800 border-b pb-2">Test Configuration</h2>
+                        
+                        <div>
+                            <label class="block text-xs font-bold uppercase tracking-wide text-gray-500 mb-2">Calculation Base</label>
+                            <div class="grid grid-cols-2 gap-2 bg-gray-100 p-1 rounded-lg">
+                                <button id="btn-mode-prop" class="py-1.5 text-sm font-medium rounded-md bg-white text-gray-800 shadow-sm transition">Proportions</button>
+                                <button id="btn-mode-mean" class="py-1.5 text-sm font-medium rounded-md text-gray-500 hover:text-gray-800 transition">Means</button>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label for="manual-direction" class="block text-sm font-medium text-gray-700 mb-1">Alternative Hypothesis ($H_1$)</label>
+                            <select id="manual-direction" class="w-full bg-gray-50 border border-gray-300 rounded-md py-2 px-3 text-sm focus:ring-indigo-500 focus:border-indigo-500">
+                                <option value="two-tailed">Two-tailed (≠)</option>
+                                <option value="left-tailed">Left-tailed (<)</option>
+                                <option value="right-tailed">Right-tailed (>)</option>
+                            </select>
+                        </div>
+
+                        <div>
+                            <label for="manual-alpha" class="block text-sm font-medium text-gray-700 mb-1">Significance Level ($\alpha$)</label>
+                            <select id="manual-alpha" class="w-full bg-gray-50 border border-gray-300 rounded-md py-2 px-3 text-sm focus:ring-indigo-500 focus:border-indigo-500">
+                                <option value="0.10">90% (&alpha; = 0.10)</option>
+                                <option value="0.05" selected>95% (&alpha; = 0.05)</option>
+                                <option value="0.01">99% (&alpha; = 0.01)</option>
+                            </select>
+                        </div>
+
+                        <div id="manual-parameters-container" class="space-y-4 pt-2 border-t border-gray-100">
+                            </div>
+                    </div>
+
+                    <div class="lg:col-span-2 space-y-6">
+                        <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-200 flex flex-col items-center">
+                            <h3 class="text-sm font-semibold text-gray-500 uppercase tracking-wider self-start mb-4">Distribution Plot</h3>
+                            <div class="w-full relative overflow-x-auto flex justify-center">
+                                <canvas id="manual-canvas" width="650" height="320" class="max-w-full bg-slate-50 rounded-lg border border-slate-100"></canvas>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                            <div class="bg-white p-5 rounded-xl shadow-sm border border-gray-200">
+                                <span class="block text-xs font-medium text-gray-400 uppercase">Test Statistic ($z$)</span>
+                                <span id="manual-out-z" class="text-2xl font-bold text-gray-800">-</span>
+                            </div>
+                            <div class="bg-white p-5 rounded-xl shadow-sm border border-gray-200">
+                                <span class="block text-xs font-medium text-gray-400 uppercase">Computed $p$-value</span>
+                                <span id="manual-out-p" class="text-2xl font-bold text-gray-800">-</span>
+                            </div>
+                            <div id="manual-decision-card" class="p-5 rounded-xl shadow-sm border text-white flex flex-col justify-center">
+                                <span class="block text-xs font-medium opacity-75 uppercase">Statistical Decision</span>
+                                <span id="manual-out-decision" class="text-xl font-extrabold tracking-wide">-</span>
+                            </div>
+                        </div>
+
+                        <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-200">
+                            <h4 class="text-sm font-semibold text-gray-700 mb-2">Contextual Summary</h4>
+                            <p id="manual-out-conclusion" class="text-gray-600 text-sm leading-relaxed italic">
+                                Adjust parameters to compute and analyze a simulated test output.
+                            </p>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+
+
+            <div id="section-csv" class="space-y-6 hidden">
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    
+                    <div class="lg:col-span-1 bg-white p-6 rounded-xl shadow-sm border border-gray-200 space-y-6">
+                        <h2 class="text-lg font-semibold text-gray-800 border-b pb-2">CSV Engine Config</h2>
+                        
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Upload Dataset (.csv)</label>
+                            <label class="flex flex-col items-center justify-center w-full h-32 border-2 border-gray-300 border-dashed rounded-lg cursor-pointer bg-gray-50 hover:bg-gray-100 transition">
+                                <div class="flex flex-col items-center justify-center pt-5 pb-6 px-2 text-center">
+                                    <svg class="w-8 h-8 mb-3 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"></path></svg>
+                                    <p class="text-xs text-gray-500 font-medium" id="csv-file-name">Click to browse or drop file</p>
+                                </div>
+                                <input id="csv-file-input" type="file" accept=".csv" class="hidden" />
+                            </label>
+                        </div>
+
+                        <div id="csv-column-selectors" class="space-y-3 hidden">
+                            <div>
+                                <label for="csv-col-group" class="block text-sm font-medium text-gray-700 mb-1">Categorical Grouping Column</label>
+                                <select id="csv-col-group" class="w-full bg-gray-50 border border-gray-300 rounded-md py-2 px-3 text-sm focus:ring-indigo-500 focus:border-indigo-500"></select>
+                            </div>
+                            <div>
+                                <label for="csv-col-val" class="block text-sm font-medium text-gray-700 mb-1">Target Continuous Metric</label>
+                                <select id="csv-col-val" class="w-full bg-gray-50 border border-gray-300 rounded-md py-2 px-3 text-sm focus:ring-indigo-500 focus:border-indigo-500"></select>
+                            </div>
+                        </div>
+
+                        <div id="csv-test-controls" class="space-y-4 pt-4 border-t border-gray-100 hidden">
+                            <div>
+                                <label class="block text-xs font-bold uppercase tracking-wide text-gray-500 mb-2">Group Structural Mapping</label>
+                                <div class="space-y-2">
+                                    <div>
+                                        <label for="csv-select-test-group" class="block text-xs text-gray-600">Test Vector Group ($G_1$)</label>
+                                        <select id="csv-select-test-group" class="w-full bg-gray-50 border border-gray-300 rounded-md py-1.5 px-2 text-xs"></select>
+                                    </div>
+                                    <div>
+                                        <label for="csv-select-bench-group" class="block text-xs text-gray-600">Baseline Benchmark Group ($G_2$)</label>
+                                        <select id="csv-select-bench-group" class="w-full bg-gray-50 border border-gray-300 rounded-md py-1.5 px-2 text-xs"></select>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div>
+                                <label for="csv-direction" class="block text-sm font-medium text-gray-700 mb-1">Alternative Direction ($H_1$)</label>
+                                <select id="csv-direction" class="w-full bg-gray-50 border border-gray-300 rounded-md py-2 px-3 text-sm focus:ring-indigo-500 focus:border-indigo-500">
+                                    <option value="two-tailed">Two-tailed ($\mu_1 \neq \mu_2$)</option>
+                                    <option value="left-tailed">Left-tailed ($\mu_1 < \mu_2$)</option>
+                                    <option value="right-tailed">Right-tailed ($\mu_1 > \mu_2$)</option>
+                                </select>
+                            </div>
+
+                            <div>
+                                <label for="csv-alpha" class="block text-sm font-medium text-gray-700 mb-1">Alpha Level ($\alpha$)</label>
+                                <select id="csv-alpha" class="w-full bg-gray-50 border border-gray-300 rounded-md py-2 px-3 text-sm focus:ring-indigo-500 focus:border-indigo-500">
+                                    <option value="0.10">90% (&alpha; = 0.10)</option>
+                                    <option value="0.05" selected>95% (&alpha; = 0.05)</option>
+                                    <option value="0.01">99% (&alpha; = 0.01)</option>
+                                </select>
+                            </div>
+                        </div>
+
+                    </div>
+
+                    <div class="lg:col-span-2 space-y-6">
+                        
+                        <div id="csv-placeholder" class="bg-white p-12 text-center rounded-xl border border-gray-200 shadow-sm flex flex-col items-center justify-center text-gray-400">
+                            <svg class="w-12 h-12 mb-3 opacity-60" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+                            <p class="text-base font-medium">Please parse a valid structured .csv data file to activate evaluation tracking.</p>
+                        </div>
+
+                        <div id="csv-results-panel" class="space-y-6 hidden">
+                            <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-200 flex flex-col items-center">
+                                <h3 class="text-sm font-semibold text-gray-500 uppercase tracking-wider self-start mb-4">Computed Distribution Layout</h3>
+                                <div class="w-full relative overflow-x-auto flex justify-center">
+                                    <canvas id="csv-canvas" width="650" height="320" class="max-w-full bg-slate-50 rounded-lg border border-slate-100"></canvas>
+                                </div>
+                            </div>
+
+                            <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-200 overflow-hidden">
+                                <h3 class="text-sm font-semibold text-gray-700 mb-3">Group-wise Summary Profiling Metrics</h3>
+                                <div class="overflow-x-auto">
+                                    <table class="min-w-full divide-y divide-gray-200 text-sm text-left">
+                                        <thead class="bg-gray-50 font-bold text-gray-600">
+                                            <tr>
+                                                <th class="px-4 py-2.5">Cohort Group ID</th>
+                                                <th class="px-4 py-2.5">Sample Size ($n$)</th>
+                                                <th class="px-4 py-2.5">Arithmetic Mean ($\bar{x}$)</th>
+                                                <th class="px-4 py-2.5">Std Deviation ($s$)</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="csv-table-body" class="divide-y divide-gray-100 text-gray-700">
+                                            </tbody>
+                                    </table>
+                                </div>
+                            </div>
+
+                            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                                <div class="bg-white p-5 rounded-xl shadow-sm border border-gray-200">
+                                    <span class="block text-xs font-medium text-gray-400 uppercase">Computed test statistic ($z$)</span>
+                                    <span id="csv-out-z" class="text-2xl font-bold text-gray-800">-</span>
+                                </div>
+                                <div class="bg-white p-5 rounded-xl shadow-sm border border-gray-200">
+                                    <span class="block text-xs font-medium text-gray-400 uppercase">Asymptotic $p$-value</span>
+                                    <span id="csv-out-p" class="text-2xl font-bold text-gray-800">-</span>
+                                </div>
+                                <div id="csv-decision-card" class="p-5 rounded-xl shadow-sm border text-white flex flex-col justify-center">
+                                    <span class="block text-xs font-medium opacity-75 uppercase">Structural Outcome Decision</span>
+                                    <span id="csv-out-decision" class="text-xl font-extrabold tracking-wide">-</span>
+                                </div>
+                            </div>
+
+                            <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-200">
+                                <h4 class="text-sm font-semibold text-gray-700 mb-2">Contextual Output Summary Interpretation</h4>
+                                <p id="csv-out-conclusion" class="text-gray-600 text-sm leading-relaxed italic"></p>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+
+        </main>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
